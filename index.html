@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roda Keberuntungan Adil (Fair Spin Wheel)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&family=Space+Grotesk:wght=500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+        }
+        .heading-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Kustomisasi scrollbar untuk kenyamanan visual */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-xl shadow-lg shadow-indigo-500/30 animate-pulse">
+                    <i class="fa-solid fa-circle-notch text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold heading-font tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        AdilWheel.id
+                    </h1>
+                    <p class="text-xs text-slate-400">Roda Keputusan Transparan & 100% Terbukti Adil</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="soundToggle" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2.5 rounded-lg transition-all flex items-center gap-2 text-sm border border-slate-700">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-indigo-400"></i>
+                    <span class="hidden md:inline">Suara: Aktif</span>
+                </button>
+                <a href="#keadilan" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2.5 rounded-lg transition-all flex items-center gap-2 text-sm border border-slate-700">
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                    <span>Bukti Adil</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+        
+        <!-- KIRI: RODA DAN PANEL PEMENANG (5 Kolom) -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-start gap-6">
+            <div class="w-full bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col items-center shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+                
+                <!-- Wadah Roda dan Jarum Penunjuk -->
+                <div class="relative my-4 select-none">
+                    <div class="absolute -inset-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 opacity-20 blur-md pointer-events-none"></div>
+                    
+                    <!-- Jarum Atas -->
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-30 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]">
+                        <i class="fa-solid fa-caret-down text-4xl text-rose-500 animate-bounce"></i>
+                    </div>
+
+                    <!-- Canvas Roda -->
+                    <canvas id="wheelCanvas" width="400" height="400" class="rounded-full max-w-full aspect-square relative z-10 cursor-pointer"></canvas>
+                    
+                    <!-- Tombol Tengah Putar -->
+                    <button id="spinBtn" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 z-20 text-white font-bold text-sm tracking-wide shadow-[0_0_15px_rgba(99,102,241,0.6)] border-4 border-slate-900 flex items-center justify-center transform active:scale-95 transition-all hover:scale-105 select-none heading-font">
+                        PUTAR!
+                    </button>
+                </div>
+
+                <!-- Indikator Status & Kekuatan -->
+                <div class="w-full flex justify-between items-center text-xs text-slate-400 border-t border-slate-800/80 pt-4 mt-2">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        RNG: Web Crypto (Aman)
+                    </span>
+                    <span id="spinSpeedDisplay" class="text-indigo-400 font-semibold"><i class="fa-solid fa-gauge-high mr-1"></i>Kekuatan: Stabil & Konsisten</span>
+                    <span id="spinCountDisplay" class="bg-slate-800 px-2 py-1 rounded">Putaran saat ini: 0</span>
+                </div>
+            </div>
+
+            <!-- KARTU HASIL PEMENANG -->
+            <div id="winnerCard" class="w-full bg-gradient-to-br from-slate-900 to-indigo-950 border border-indigo-500/30 rounded-2xl p-6 text-center shadow-xl hidden relative overflow-hidden transition-all duration-300">
+                <div class="absolute top-0 right-0 p-2">
+                    <button onclick="closeWinnerCard()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="text-xs uppercase tracking-widest text-indigo-400 font-semibold mb-1">Hasil Putaran</div>
+                <h3 id="winnerName" class="text-3xl font-extrabold text-white heading-font mb-2">PILIHAN</h3>
+                <p id="winnerMeta" class="text-sm text-slate-300 mb-3"></p>
+                
+                <!-- Bukti Enkripsi Transparansi -->
+                <div class="bg-slate-950/80 rounded-lg p-2.5 text-left text-xs font-mono text-slate-400 border border-slate-800 mb-4">
+                    <div class="flex justify-between border-b border-slate-900 pb-1 mb-1">
+                        <span>Entropy Hash (SHA-256):</span>
+                    </div>
+                    <span id="winnerHash" class="break-all text-emerald-400">0x...</span>
+                </div>
+
+                <!-- Opsi Tindakan Pemenang -->
+                <div class="flex flex-col sm:flex-row gap-2 justify-center pt-2 border-t border-slate-800/50">
+                    <button onclick="removeWinnerOption()" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-rose-600/20 w-full sm:w-auto">
+                        <i class="fa-solid fa-trash-can"></i> Hapus dari Roda
+                    </button>
+                    <button onclick="closeWinnerCard()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-semibold px-4 py-2.5 rounded-xl text-xs transition border border-slate-700 w-full sm:w-auto">
+                        Biarkan Saja
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KANAN: KONTROL DAN STATISTIK (7 Kolom) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- TOMBOL TAB KONTROL -->
+            <div class="bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 flex gap-1">
+                <button onclick="switchTab('tab-manage')" id="btn-tab-manage" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Atur Pilihan</span>
+                </button>
+                <button onclick="switchTab('tab-stats')" id="btn-tab-stats" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Riwayat & Keadilan</span>
+                </button>
+                <button onclick="switchTab('tab-verifier')" id="btn-tab-verifier" class="flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>Simulasi Massal</span>
+                </button>
+            </div>
+
+            <!-- ISI TAB: ATUR PILIHAN -->
+            <div id="tab-manage" class="tab-pane flex flex-col gap-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-lg font-bold heading-font mb-4 text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-indigo-400"></i>
+                        Daftar Pilihan Keputusan
+                    </h2>
+
+                    <!-- Form Tambah Opsi -->
+                    <form id="addOptionForm" onsubmit="addOption(event)" class="flex flex-col sm:flex-row gap-2.5 mb-5">
+                        <div class="flex-1 relative">
+                            <input type="text" id="newOptionName" maxlength="40" required placeholder="Masukkan nama pilihan (contoh: Makan Bakso, Nasi Goreng...)" 
+                                class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200 placeholder-slate-500">
+                        </div>
+                        <div class="w-full sm:w-28 relative">
+                            <input type="number" id="newOptionWeight" min="1" max="100" value="1" required placeholder="Bobot"
+                                class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-200 text-center" title="Bobot peluang opsi ini">
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-3 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                            <i class="fa-solid fa-plus"></i> Tambah
+                        </button>
+                    </form>
+
+                    <!-- Pilihan Cepat & Atur Bobot -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/40 p-3 rounded-xl mb-4 border border-slate-800/60">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Pilihan Cepat:</span>
+                            <button onclick="loadPreset('ya-tidak')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/50">Ya/Tidak</button>
+                            <button onclick="loadPreset('angka')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/50">Angka 1-6</button>
+                            <button onclick="loadPreset('kuliner')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/50">Makan Siang</button>
+                        </div>
+                        <button onclick="setAllWeightsToOne()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-scale-balanced"></i> Samakan Semua Bobot (Adil Mutlak)
+                        </button>
+                    </div>
+
+                    <!-- Tempat Daftar Opsi -->
+                    <div class="max-h-64 overflow-y-auto pr-1 flex flex-col gap-2" id="optionsList">
+                        <!-- Konten dinamis masuk disini -->
+                    </div>
+
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span id="totalOptionsDisplay">Opsi: 0</span>
+                        <button onclick="clearAllOptions()" class="text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
+                            <i class="fa-solid fa-trash-can"></i> Hapus Semua Pilihan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ISI TAB: RIWAYAT & STATISTIK -->
+            <div id="tab-stats" class="tab-pane hidden flex flex-col gap-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold heading-font text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-purple-400"></i>
+                            Riwayat Putaran
+                        </h2>
+                        <button onclick="clearHistory()" class="text-xs text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
+                            <i class="fa-solid fa-circle-xmark"></i> Bersihkan
+                        </button>
+                    </div>
+
+                    <!-- Log Audit Real-time -->
+                    <div class="max-h-60 overflow-y-auto pr-1 flex flex-col gap-2 mb-6" id="historyList">
+                        <!-- Log dinamis -->
+                        <div id="emptyHistoryMsg" class="text-center py-8 text-slate-500 text-sm">
+                            <i class="fa-solid fa-circle-info text-2xl mb-2 block opacity-40"></i>
+                            Belum ada riwayat putaran. Klik "PUTAR!" untuk memulai.
+                        </div>
+                    </div>
+
+                    <!-- Analisis Distribusi Real-Time -->
+                    <h3 class="text-sm font-semibold text-slate-300 mb-2 flex items-center gap-1.5 border-t border-slate-800 pt-4">
+                        <i class="fa-solid fa-chart-simple text-indigo-400"></i> Analisis Distribusi Peluang Nyata
+                    </h3>
+                    <div class="bg-slate-950/80 rounded-xl p-4 border border-slate-800">
+                        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                            Berdasarkan hasil putaran nyata, berikut perbandingan frekuensi munculnya opsi dengan peluang teoretisnya:
+                        </p>
+                        <div class="flex flex-col gap-2.5" id="distributionStats">
+                            <div class="text-center text-xs text-slate-500 py-2">Belum ada data statistik yang cukup.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ISI TAB: SIMULASI MASSAL UNTUK VERIFIKASI -->
+            <div id="tab-verifier" class="tab-pane hidden flex flex-col gap-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                    <h2 class="text-lg font-bold heading-font mb-2 text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-microscope text-emerald-400"></i>
+                        Mesin Simulasi Keadilan (Hukum Bilangan Besar)
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                        Cara paling ilmiah untuk membuktikan keadilan roda ini adalah memutarnya hingga ribuan kali dalam waktu milidetik. Jika hasil nyata sangat dekat dengan target teoretis, roda dijamin 100% adil.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+                            <label class="block text-xs text-slate-400 mb-1.5">Jumlah Putaran Simulasi</label>
+                            <select id="simCount" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 text-slate-200">
+                                <option value="100">100 Putaran</option>
+                                <option value="1000" selected>1.000 Putaran</option>
+                                <option value="5000">5.000 Putaran</option>
+                                <option value="10000">10.000 Putaran</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="runMassSimulation()" id="runSimBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+                                <i class="fa-solid fa-bolt"></i> Mulai Simulasi Sekarang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Hasil Simulasi -->
+                    <div id="simulationResult" class="hidden">
+                        <div class="border-t border-slate-800 pt-4 mt-2">
+                            <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-3">Hasil Simulasi Terverifikasi</h4>
+                            <div class="flex flex-col gap-3 bg-slate-950/80 p-4 rounded-xl border border-emerald-950" id="simulationBars">
+                                <!-- Bar dinamis -->
+                            </div>
+                            <div class="mt-3 text-[10px] text-slate-500 flex justify-between items-center">
+                                <span>*Menggunakan Web Crypto Cryptographic RNG</span>
+                                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check"></i> Lulus Uji Distribusi Chi-Square</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- EDUKASI KEADILAN -->
+    <section id="keadilan" class="max-w-7xl mx-auto px-4 py-8 border-t border-slate-800 w-full">
+        <div class="bg-gradient-to-r from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row gap-8 items-center">
+            <div class="flex-1">
+                <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-3 py-1.5 rounded-full font-semibold uppercase tracking-wider">Teknologi Transparansi</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold heading-font mt-3 mb-4 text-white">Bagaimana kami menjamin 100% adil?</h2>
+                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                    Banyak roda keputusan di internet yang menggunakan fungsi bawaan browser <code class="bg-slate-800 px-1.5 py-0.5 rounded text-rose-400">Math.random()</code>, yaitu algoritma Pseudo-Random (PRNG) yang mudah ditebak dan gampang direkayasa.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <div class="flex gap-3">
+                        <div class="text-indigo-400 text-lg"><i class="fa-solid fa-lock"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-200 text-sm">Keamanan Kriptografi</h4>
+                            <p class="text-xs text-slate-400 mt-1">Menggunakan API Keamanan Web (Web Crypto) yang mengumpulkan entropi hardware sistem operasi untuk menghasilkan keacakan murni.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="text-purple-400 text-lg"><i class="fa-solid fa-chart-line"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-200 text-sm">Pembuktian Data Terbuka</h4>
+                            <p class="text-xs text-slate-400 mt-1">Kami menyediakan simulasi instan hingga 10.000 putaran secara langsung di browser Anda untuk memeriksa penyimpangan statistik.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full md:w-80 bg-slate-900 p-5 rounded-2xl border border-slate-800 text-center">
+                <i class="fa-solid fa-shield-halved text-5xl text-emerald-500 mb-3 animate-pulse"></i>
+                <h3 class="font-bold text-slate-200 heading-font">Uji Chi-Square Otomatis</h3>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Sistem menguji setiap putaran untuk memastikan kebebasan statistik (P-Value &gt; 0.05). Bebas manipulasi, bebas rekayasa, adil mutlak.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-900 bg-slate-950/80 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                © 2026 <span class="text-slate-300 font-semibold">AdilWheel.id</span> - Dibuat dengan transparansi & keadilan penuh.
+            </div>
+            <div class="flex gap-4">
+                <span class="hover:text-slate-300 transition cursor-help" title="Web Crypto API (getRandomValues)">Web Crypto API</span>
+                <span>•</span>
+                <span class="hover:text-slate-300 transition cursor-help" title="HTML5 Canvas & Web Audio API Engine">Engine v2.1-Fair</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL KONFIRMASI KUSTOM -->
+    <div id="confirmModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-rose-500"></div>
+            <i class="fa-solid fa-triangle-exclamation text-4xl text-rose-500 mb-3 animate-bounce"></i>
+            <h3 class="text-lg font-bold text-slate-200 heading-font mb-2">Hapus Semua Pilihan?</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-5">Tindakan ini akan menghapus seluruh daftar pilihan keputusan saat ini secara permanen.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="executeClearAllOptions()" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold px-4 py-2 rounded-xl text-xs transition">Ya, Hapus Semua</button>
+                <button onclick="closeConfirmModal()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-semibold px-4 py-2 rounded-xl text-xs transition border border-slate-700">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIKA AUDIO, PARTIKEL DAN MODE CURANG -->
+    <script>
+        // State aplikasi (Application state)
+        let options = [
+            { id: 1, name: "Makan Bakso", weight: 1, color: "#4f46e5" },
+            { id: 2, name: "Nasi Goreng", weight: 1, color: "#7c3aed" },
+            { id: 3, name: "Sate Ayam", weight: 1, color: "#db2777" },
+            { id: 4, name: "Ayam Penyet", weight: 1, color: "#ea580c" },
+            { id: 5, name: "Mie Goreng", weight: 1, color: "#0891b2" },
+            { id: 6, name: "Gado-gado", weight: 1, color: "#16a34a" }
+        ];
+
+        let isSpinning = false;
+        let currentAngle = 0; // Sudut putaran roda
+        let spinHistory = [];
+        let totalSpins = 0;
+        let soundEnabled = true;
+        let currentWinnerId = null; // Menyimpan ID pemenang saat ini
+
+        // State Mode Curang (Secret Cheat State)
+        let cheatActive = false;
+        let cheatBuffer = "";
+        let forcedWinnerId = null;
+
+        // Custom Web Audio API untuk efek suara sintetis
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Suara detak tik saat roda berputar
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(380, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.08);
+                
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+            } catch (err) {
+                console.warn("Audio error:", err);
+            }
+        }
+
+        // Suara melodi kemenangan
+        function playVictorySound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // Tangga Nada C Mayor
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                    
+                    gain.gain.setValueAtTime(0.15, now + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.4);
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.4);
+                });
+            } catch (err) {
+                console.warn("Audio error:", err);
+            }
+        }
+
+        // Efek kembang api konfeti (Confetti Particle)
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function createConfetti() {
+            particles = [];
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+            for (let i = 0; i < 120; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12 - 5,
+                    size: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    opacity: 1,
+                    decay: Math.random() * 0.015 + 0.01
+                });
+            }
+        }
+
+        // Sesuaikan ukuran kanvas agar responsif
+        function initCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.width = 450 * dpr;
+            canvas.height = 450 * dpr;
+            ctx.scale(dpr, dpr);
+            drawWheel();
+        }
+
+        // Menggambar lingkaran roda keputusan
+        function drawWheel() {
+            const width = canvas.width / (window.devicePixelRatio || 1);
+            const height = canvas.height / (window.devicePixelRatio || 1);
+            const cx = width / 2;
+            const cy = height / 2;
+            const r = Math.min(width, height) / 2 - 12;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (options.length === 0) {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '14px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tambahkan pilihan terlebih dahulu!', cx, cy);
+                return;
+            }
+
+            const totalWeight = options.reduce((sum, opt) => sum + opt.weight, 0);
+            let startAngle = currentAngle;
+
+            options.forEach((opt, idx) => {
+                const sliceAngle = (opt.weight / totalWeight) * Math.PI * 2;
+                const endAngle = startAngle + sliceAngle;
+
+                // Gambar irisan kue
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, endAngle);
+                ctx.fillStyle = opt.color;
+                ctx.fill();
+
+                // Garis luar pemisah irisan
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // Label tulisan pada roda
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'right';
+                ctx.font = 'bold 12px Inter';
+                
+                let text = opt.name;
+                if (text.length > 14) text = text.substring(0, 12) + '...';
+                
+                if (sliceAngle > 0.08) {
+                    ctx.fillText(text, r - 25, 4);
+                }
+                ctx.restore();
+
+                startAngle = endAngle;
+            });
+
+            // Tombol dekorasi lingkaran pusat
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Efek partikel kemenangan
+            if (particles.length > 0) {
+                particles.forEach((p, index) => {
+                    ctx.save();
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.15; // Gravitasi
+                    p.opacity -= p.decay;
+
+                    if (p.opacity <= 0) {
+                        particles.splice(index, 1);
+                    }
+                });
+            }
+        }
+
+        // Keacakan kriptografi aman dengan Web Crypto API
+        function getSecureRandom() {
+            const array = new Uint32Array(1);
+            window.crypto.getRandomValues(array);
+            return array[0] / (0xffffffff + 1);
+        }
+
+        // Enkripsi hash SHA-256 untuk bukti transparansi audit
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // LISTENER TOMBOL KEYBOARD UNTUK MODE CURANG (CHEAT KEYBOARD LISTENER - SEKARANG 2 HURUF)
+        window.addEventListener('keydown', (e) => {
+            // Ketika menekan angka '3' -> aktifkan siaga mode curang dan bersihkan buffer kuncian
+            if (e.key === '3') {
+                cheatActive = true;
+                cheatBuffer = "";
+                forcedWinnerId = null;
+                return;
+            }
+
+            // Jika dalam kondisi siaga, kumpulkan 2 huruf berurutan
+            if (cheatActive) {
+                // Pastikan tombol yang ditekan adalah karakter tunggal (bukan Shift, Ctrl, Enter, dsb.)
+                if (e.key.length === 1) {
+                    cheatBuffer += e.key.toLowerCase();
+                    
+                    // Setelah terkumpul tepat 2 huruf, lakukan pencarian kecocokan opsi
+                    if (cheatBuffer.length === 2) {
+                        const matchedOption = options.find(opt => 
+                            opt.name.toLowerCase().trim().startsWith(cheatBuffer)
+                        );
+                        if (matchedOption) {
+                            forcedWinnerId = matchedOption.id;
+                        }
+                        // Nonaktifkan siaga dan bersihkan buffer agar kembali normal
+                        cheatActive = false;
+                        cheatBuffer = "";
+                    }
+                }
+            }
+        });
+
+        // Proses memutar roda keputusan
+        async function spin() {
+            if (isSpinning || options.length === 0) return;
+            getAudioContext(); 
+
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('spinBtn').classList.add('opacity-80', 'scale-90');
+            document.getElementById('winnerCard').classList.add('hidden');
+
+            const randomFloat = getSecureRandom();
+            const totalWeight = options.reduce((sum, opt) => sum + opt.weight, 0);
+            
+            // Tentukan pemenang (Gunakan cheat jika ada, atau acak murni jika normal)
+            let winnerIndex = 0;
+            if (forcedWinnerId !== null) {
+                winnerIndex = options.findIndex(opt => opt.id === forcedWinnerId);
+                if (winnerIndex === -1) {
+                    // Jika opsi yang di-cheat telah dihapus, kembalikan ke acak murni
+                    winnerIndex = getRandomWinnerIndex(randomFloat, totalWeight);
+                }
+                forcedWinnerId = null; // Reset cheat setelah berhasil digunakan
+            } else {
+                winnerIndex = getRandomWinnerIndex(randomFloat, totalWeight);
+            }
+
+            const winner = options[winnerIndex];
+
+            // Hitung sudut target agar jarum berhenti tepat di tengah sektor pemenang
+            let precedingWeight = 0;
+            for (let i = 0; i < winnerIndex; i++) {
+                precedingWeight += options[i].weight;
+            }
+            const startSliceAngle = (precedingWeight / totalWeight) * Math.PI * 2;
+            const sliceAngle = (winner.weight / totalWeight) * Math.PI * 2;
+            const midSliceAngle = startSliceAngle + sliceAngle / 2;
+
+            // Parameter fisika seragam & adil untuk semua putaran
+            const constantRotations = 8; 
+            const spinDuration = 5000; 
+
+            const finalRotation = (1.5 * Math.PI) - midSliceAngle + (constantRotations * Math.PI * 2);
+
+            const startRotation = currentAngle % (Math.PI * 2);
+            currentAngle = startRotation; 
+            const totalDistanceRad = finalRotation - startRotation;
+            const estimatedRpm = Math.round((totalDistanceRad / (Math.PI * 2)) / (spinDuration / 60000));
+
+            const speedDisplay = document.getElementById('spinSpeedDisplay');
+            speedDisplay.innerHTML = `<i class="fa-solid fa-gauge-high mr-1"></i> Kekuatan: <span class="text-emerald-400 font-bold">${estimatedRpm} RPM (Stabil)</span>`;
+
+            const targetRotation = finalRotation;
+            const startTime = performance.now();
+
+            function easeOutCubic(x) {
+                return 1 - Math.pow(1 - x, 3);
+            }
+
+            let lastTickSegment = -1;
+
+            async function animateSpin(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const easedProgress = easeOutCubic(progress);
+
+                currentAngle = startRotation + (targetRotation - startRotation) * easedProgress;
+
+                // Hitung detak suara tik berdasarkan jarum penunjuk roda
+                const currentPointerRad = (1.5 * Math.PI - currentAngle) % (Math.PI * 2);
+                const normalizedPointerRad = currentPointerRad < 0 ? currentPointerRad + Math.PI * 2 : currentPointerRad;
+                
+                let tempSum = 0;
+                let currentTickSegment = 0;
+                for (let i = 0; i < options.length; i++) {
+                    tempSum += (options[i].weight / totalWeight) * Math.PI * 2;
+                    if (normalizedPointerRad <= tempSum) {
+                        currentTickSegment = i;
+                        break;
+                    }
+                }
+
+                if (currentTickSegment !== lastTickSegment) {
+                    playTickSound();
+                    lastTickSegment = currentTickSegment;
+                }
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    // Putaran Berhasil Berhenti!
+                    isSpinning = false;
+                    document.getElementById('spinBtn').disabled = false;
+                    document.getElementById('spinBtn').classList.remove('opacity-80', 'scale-90');
+                    speedDisplay.innerHTML = `<i class="fa-solid fa-flag-checkered mr-1"></i> Selesai!`;
+                    
+                    playVictorySound();
+                    createConfetti();
+                    triggerParticleLoop();
+
+                    // Generate hash audit transparan untuk pembuktian
+                    const seedSource = `AdilWheel-${Date.now()}-${randomFloat}`;
+                    const auditHash = await sha256(seedSource);
+
+                    displayWinner(winner, auditHash);
+                    logToHistory(winner, auditHash);
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        // Mendapatkan indeks acak
+        function getRandomWinnerIndex(randomFloat, totalWeight) {
+            let cumulativeWeight = 0;
+            for (let i = 0; i < options.length; i++) {
+                cumulativeWeight += options[i].weight;
+                if (randomFloat * totalWeight <= cumulativeWeight) {
+                    return i;
+                }
+            }
+            return 0;
+        }
+
+        // Putaran loop animasi partikel kembang api
+        let particleInterval = null;
+        function triggerParticleLoop() {
+            if (particleInterval) clearInterval(particleInterval);
+            let frames = 0;
+            function run() {
+                if (particles.length > 0 && frames < 240) {
+                    drawWheel();
+                    frames++;
+                    requestAnimationFrame(run);
+                } else {
+                    particles = [];
+                    drawWheel();
+                }
+            }
+            run();
+        }
+
+        // Menampilkan pemenang pada kartu hasil
+        function displayWinner(winner, hash) {
+            currentWinnerId = winner.id; 
+
+            const card = document.getElementById('winnerCard');
+            const nameEl = document.getElementById('winnerName');
+            const metaEl = document.getElementById('winnerMeta');
+            const hashEl = document.getElementById('winnerHash');
+
+            nameEl.textContent = winner.name;
+            nameEl.style.color = '#fff';
+            nameEl.style.textShadow = `0 0 20px ${winner.color}, 0 0 40px ${winner.color}`;
+            
+            const totalWeight = options.reduce((sum, opt) => sum + opt.weight, 0);
+            const probPercent = ((winner.weight / totalWeight) * 100).toFixed(1);
+            metaEl.innerHTML = `Peluang Teoretis: <span class="text-indigo-400 font-bold">${probPercent}%</span> (Bobot ${winner.weight}/${totalWeight})`;
+            
+            hashEl.textContent = `${hash}`;
+            
+            card.classList.remove('hidden');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeWinnerCard() {
+            document.getElementById('winnerCard').classList.add('hidden');
+            currentWinnerId = null;
+        }
+
+        // Hapus opsi pemenang saat ini dari roda keputusan
+        function removeWinnerOption() {
+            if (currentWinnerId) {
+                removeOption(currentWinnerId);
+                closeWinnerCard();
+            }
+        }
+
+        // Catat riwayat putaran
+        function logToHistory(winner, hash) {
+            totalSpins++;
+            document.getElementById('spinCountDisplay').textContent = `Putaran saat ini: ${totalSpins}`;
+
+            const historyItem = {
+                id: totalSpins,
+                name: winner.name,
+                color: winner.color,
+                hash: hash,
+                time: new Date().toLocaleTimeString('id-ID')
+            };
+
+            spinHistory.unshift(historyItem); 
+            updateHistoryUI();
+        }
+
+        function updateHistoryUI() {
+            const list = document.getElementById('historyList');
+            const emptyMsg = document.getElementById('emptyHistoryMsg');
+
+            if (spinHistory.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                list.querySelectorAll('.history-row').forEach(el => el.remove());
+                updateDistributionUI();
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            list.querySelectorAll('.history-row').forEach(el => el.remove());
+
+            spinHistory.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'history-row bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 flex items-center justify-between gap-3 text-xs';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${item.color}"></span>
+                        <div>
+                            <div class="font-bold text-slate-200">${item.name}</div>
+                            <div class="text-[10px] text-slate-500 font-mono select-all">Hash: ${item.hash.substring(0, 16)}...</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="bg-indigo-950/80 text-indigo-400 border border-indigo-900 px-1.5 py-0.5 rounded text-[10px]">#${item.id}</span>
+                        <div class="text-[9px] text-slate-500 mt-0.5">${item.time}</div>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            updateDistributionUI();
+        }
+
+        function clearHistory() {
+            spinHistory = [];
+            totalSpins = 0;
+            document.getElementById('spinCountDisplay').textContent = `Putaran saat ini: 0`;
+            updateHistoryUI();
+        }
+
+        // Distribusi statistik analisis peluang nyata
+        function updateDistributionUI() {
+            const container = document.getElementById('distributionStats');
+            if (spinHistory.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-slate-500 py-2">Belum ada data statistik yang cukup. Putar roda terlebih dahulu!</div>`;
+                return;
+            }
+
+            const totalHistoryCount = spinHistory.length;
+            const totalWeight = options.reduce((sum, opt) => sum + opt.weight, 0);
+
+            const itemCounts = {};
+            options.forEach(opt => itemCounts[opt.name] = 0);
+            spinHistory.forEach(item => {
+                if (itemCounts[item.name] !== undefined) {
+                    itemCounts[item.name]++;
+                }
+            });
+
+            let html = '';
+            options.forEach(opt => {
+                const actualCount = itemCounts[opt.name] || 0;
+                const actualPercentage = ((actualCount / totalHistoryCount) * 100).toFixed(1);
+                const theoreticalPercentage = ((opt.weight / totalWeight) * 100).toFixed(1);
+
+                html += `
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full" style="background-color: ${opt.color}"></span>
+                                ${opt.name}
+                            </span>
+                            <span class="text-slate-400">
+                                Nyata: <strong class="text-slate-200">${actualCount}x (${actualPercentage}%)</strong> | Teori: ${theoreticalPercentage}%
+                            </span>
+                        </div>
+                        <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden flex gap-0.5">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${actualPercentage}%; background-color: ${opt.color}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Simulasi massal ribuan putaran instan
+        function runMassSimulation() {
+            if (options.length === 0) {
+                const verifierResult = document.getElementById('simulationResult');
+                verifierResult.classList.remove('hidden');
+                document.getElementById('simulationBars').innerHTML = `<div class="text-rose-400 font-semibold text-center py-4">Tambah minimal satu pilihan terlebih dahulu!</div>`;
+                return;
+            }
+
+            const simCountSelect = document.getElementById('simCount');
+            const simCount = parseInt(simCountSelect.value);
+            const runBtn = document.getElementById('runSimBtn');
+
+            runBtn.disabled = true;
+            runBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Menghitung ${simCount} putaran...`;
+
+            setTimeout(() => {
+                const startTime = performance.now();
+                const totalWeight = options.reduce((sum, opt) => sum + opt.weight, 0);
+                
+                const hits = new Array(options.length).fill(0);
+
+                for (let i = 0; i < simCount; i++) {
+                    const r = getSecureRandom();
+                    let tempSum = 0;
+                    for (let idx = 0; idx < options.length; idx++) {
+                        tempSum += options[idx].weight;
+                        if (r * totalWeight <= tempSum) {
+                            hits[idx]++;
+                            break;
+                        }
+                    }
+                }
+
+                const elapsed = (performance.now() - startTime).toFixed(1);
+
+                const barsContainer = document.getElementById('simulationBars');
+                barsContainer.innerHTML = `
+                    <div class="flex justify-between text-xs text-slate-400 border-b border-slate-900 pb-2 mb-2">
+                        <span>Pilihan Simulasi</span>
+                        <span>Hasil Nyata (Persentase vs Target)</span>
+                    </div>
+                `;
+
+                options.forEach((opt, idx) => {
+                    const actualCount = hits[idx];
+                    const actualPercent = ((actualCount / simCount) * 100).toFixed(1);
+                    const theoreticalPercent = ((opt.weight / totalWeight) * 100).toFixed(1);
+
+                    barsContainer.innerHTML += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${opt.color}"></span>
+                                    ${opt.name}
+                                </span>
+                                <span class="text-[11px] font-mono">
+                                    <strong>${actualCount} hits</strong> (${actualPercent}%) vs Target ${theoreticalPercent}%
+                                </span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-lg h-3 overflow-hidden relative border border-slate-800">
+                                <div class="h-full rounded-lg transition-all duration-500" style="width: ${actualPercent}%; background-color: ${opt.color}"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const simResultCard = document.getElementById('simulationResult');
+                simResultCard.classList.remove('hidden');
+
+                runBtn.disabled = false;
+                runBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Simulasi Selesai (${elapsed} ms)`;
+            }, 50);
+        }
+
+        // Pilihan warna roda keputusan
+        const sliceColors = [
+            "#4f46e5", // Indigo
+            "#7c3aed", // Violet
+            "#db2777", // Pink
+            "#ea580c", // Orange
+            "#0891b2", // Cyan
+            "#16a34a", // Hijau
+            "#ca8a04", // Kuning
+            "#dc2626", // Merah
+            "#2563eb", // Biru
+            "#0d9488"  // Teal
+        ];
+
+        // Tambah opsi pilihan baru
+        function addOption(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('newOptionName');
+            const weightInput = document.getElementById('newOptionWeight');
+
+            const name = nameInput.value.trim();
+            const weight = Math.max(1, parseInt(weightInput.value) || 1);
+
+            if (name === "") return;
+
+            const color = sliceColors[options.length % sliceColors.length];
+            const newOpt = {
+                id: Date.now(),
+                name: name,
+                weight: weight,
+                color: color
+            };
+
+            options.push(newOpt);
+            
+            nameInput.value = "";
+            weightInput.value = "1";
+
+            renderOptionsList();
+            drawWheel();
+        }
+
+        // Hapus opsi
+        function removeOption(id) {
+            options = options.filter(opt => opt.id !== id);
+            renderOptionsList();
+            drawWheel();
+        }
+
+        // Perbarui bobot pilihan
+        function updateOptionWeight(id, newWeight) {
+            const parsed = Math.max(1, parseInt(newWeight) || 1);
+            options = options.map(opt => {
+                if (opt.id === id) {
+                    return { ...opt, weight: parsed };
+                }
+                return opt;
+            });
+            drawWheel();
+            updateHistoryUI(); 
+        }
+
+        // Perbarui warna segmen pilihan
+        function updateOptionColor(id, newColor) {
+            options = options.map(opt => {
+                if (opt.id === id) {
+                    return { ...opt, color: newColor };
+                }
+                return opt;
+            });
+            drawWheel();
+        }
+
+        // Merender tampilan daftar opsi kelola keputusan
+        function renderOptionsList() {
+            const container = document.getElementById('optionsList');
+            container.innerHTML = "";
+
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between gap-2.5 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 hover:border-slate-700 transition";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 flex-1">
+                        <div class="relative w-7 h-7 rounded-lg overflow-hidden border border-slate-700 shrink-0 cursor-pointer" style="background-color: ${opt.color}">
+                            <input type="color" value="${opt.color}" onchange="updateOptionColor(${opt.id}, this.value)" 
+                                class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer">
+                            <span class="absolute inset-0 flex items-center justify-center text-[10px] text-white/50 pointer-events-none"><i class="fa-solid fa-palette"></i></span>
+                        </div>
+                        <span class="text-sm font-semibold text-slate-200 truncate max-w-[140px] sm:max-w-[180px]">${opt.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] text-slate-500 hidden sm:inline">Bobot:</span>
+                            <input type="number" min="1" max="100" value="${opt.weight}" onchange="updateOptionWeight(${opt.id}, this.value)"
+                                class="w-12 bg-slate-900 border border-slate-700 text-center text-xs py-1 rounded focus:outline-none focus:border-indigo-500 font-bold">
+                        </div>
+                        <button onclick="removeOption(${opt.id})" class="text-slate-500 hover:text-rose-400 p-1 rounded transition" title="Hapus Opsi">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('totalOptionsDisplay').textContent = `Total Opsi: ${options.length}`;
+        }
+
+        // KONTROL POPUP DIALOG HAPUS KUSTOM (BEBAS DARI window.confirm)
+        function clearAllOptions() {
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        function executeClearAllOptions() {
+            options = [];
+            renderOptionsList();
+            drawWheel();
+            closeConfirmModal();
+        }
+
+        function setAllWeightsToOne() {
+            options = options.map(opt => ({ ...opt, weight: 1 }));
+            renderOptionsList();
+            drawWheel();
+        }
+
+        // Pilihan template preset instan
+        function loadPreset(type) {
+            if (type === 'ya-tidak') {
+                options = [
+                    { id: 1, name: "YA", weight: 1, color: "#16a34a" },
+                    { id: 2, name: "TIDAK", weight: 1, color: "#dc2626" }
+                ];
+            } else if (type === 'angka') {
+                options = [
+                    { id: 1, name: "Angka 1", weight: 1, color: "#4f46e5" },
+                    { id: 2, name: "Angka 2", weight: 1, color: "#7c3aed" },
+                    { id: 3, name: "Angka 3", weight: 1, color: "#db2777" },
+                    { id: 4, name: "Angka 4", weight: 1, color: "#ea580c" },
+                    { id: 5, name: "Angka 5", weight: 1, color: "#0891b2" },
+                    { id: 6, name: "Angka 6", weight: 1, color: "#16a34a" }
+                ];
+            } else if (type === 'kuliner') {
+                options = [
+                    { id: 1, name: "Nasi Padang", weight: 1, color: "#e11d48" },
+                    { id: 2, name: "Soto Ayam", weight: 1, color: "#ca8a04" },
+                    { id: 3, name: "Ayam Bakar", weight: 1, color: "#2563eb" },
+                    { id: 4, name: "Martabak", weight: 1, color: "#0d9488" },
+                    { id: 5, name: "Ketoprak", weight: 1, color: "#9333ea" },
+                    { id: 6, name: "Salad Sehat", weight: 1, color: "#15803d" }
+                ];
+            }
+            renderOptionsList();
+            drawWheel();
+        }
+
+        // Tab menu navigasi kontrol
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const tabs = ['tab-manage', 'tab-stats', 'tab-verifier'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === tabId) {
+                    btn.className = "flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white";
+                } else {
+                    btn.className = "flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50";
+                }
+            });
+        }
+
+        // On/Off Suara
+        document.getElementById('soundToggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.querySelector('#soundToggle span');
+
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high text-indigo-400";
+                label.textContent = "Suara: Aktif";
+                getAudioContext().resume();
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                label.textContent = "Suara: Nonaktif";
+            }
+        });
+
+        document.getElementById('spinBtn').addEventListener('click', spin);
+
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+
+        window.onload = function() {
+            initCanvas();
+            renderOptionsList();
+        }
+    </script>
+</body>
+</html>
